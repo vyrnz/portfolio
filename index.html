@@ -1,842 +1,674 @@
-<!DOCTYPE html>
 <html lang="en">
-<head>
+ <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
-  <title>E-Station</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;700;800&family=VT323&display=swap" rel="stylesheet"/>
-  
+  <title>
+   E-Station
+  </title>
+  <script src="https://cdn.tailwindcss.com">
+  </script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet"/>
+  <script>
+   (function() {
+     try {
+       var saved = localStorage.getItem('theme');
+       var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+       var theme = (saved === 'light' || saved === 'dark') ? saved : (prefersDark ? 'dark' : 'light');
+       document.documentElement.setAttribute('data-theme', theme);
+     } catch (e) {
+       document.documentElement.setAttribute('data-theme', 'dark');
+     }
+   })();
+  </script>
   <style>
-    /* Strictly sharp corners everywhere for authentic 90s feel */
-    *, *::before, *::after {
-      border-radius: 0px !important;
+   :root,
+   :root[data-theme="dark"] {
+      --bg-canvas: #12171d;
+      --bg-glow-teal: rgba(33, 60, 68, 0.336);
+      --bg-glow-warm: rgba(143, 122, 100, 0.103);
+      --bg-glow-slate: rgba(27, 39, 48, 0.65);
+
+      --glass-header: rgba(24, 28, 34, 0.78);
+      --glass-surface: rgba(34, 38, 45, 0.288);
+      --glass-surface-elevated: rgba(46, 51, 60, 0.68);
+      --glass-surface-hover: rgba(58, 65, 76, 0.8);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-border-hover: rgba(128, 190, 255, 0.45);
+      --glass-highlight: rgba(255, 255, 255, 0.16);
+      --shadow-glass: rgba(0, 0, 0, 0.45);
+      --shadow-soft: rgba(0, 0, 0, 0.24);
+
+      --text-primary: #f3f5f8;
+      --text-body: #d8dfe8;
+      --text-secondary: #b4bcc7;
+
+      --accent-primary: #4da3ff;
+      --accent-hover: #80beff;
+      --accent-active: #0a84ff;
+      --accent-glow: rgba(77, 163, 255, 0.35);
+      --focus-ring: #66b5ff;
+
+      --status-red: #ff5f57;
+      --status-red-glow: rgba(255, 95, 87, 0.4);
+      --status-yellow: #febc2e;
+      --status-yellow-glow: rgba(254, 188, 46, 0.4);
+      --status-green: #28c840;
+      --status-green-glow: rgba(40, 200, 64, 0.4);
+
+      --overlay-backdrop: rgba(11, 15, 20, 0.76);
+      --overlay-control-bg: rgba(38, 43, 52, 0.78);
+      --overlay-control-hover: rgba(56, 63, 75, 0.92);
+      --overlay-strip-bg: rgba(24, 28, 34, 0.72);
+      --overlay-thumb-shadow: rgba(0, 0, 0, 0.35);
+
+      --radius-sm: 0.375rem;
+      --radius-md: 0.625rem;
+      --radius-lg: 0.875rem;
+
+      /* Unified z-index layering scale */
+      --z-content: 1;
+      --z-elevated: 10;
+      --z-sticky: 100;
+      --z-dropdown: 200;
+      --z-floating: 300;
+      --z-overlay-backdrop: 900;
+      --z-overlay-content: 910;
+      --z-toast: 1000;
     }
 
-    :root {
-      --win-blue: #000080;
-      --win-blue-light: #1040b0;
-      --win-blue-accent: #0055ff;
-      --bg-pale: #f0f4fa;
-      --card-white: #ffffff;
-      --border-dark: #001f54;
-      --border-blue: #0a369d;
+   :root[data-theme="light"] {
+      --bg-canvas: #eaf0f6;
+      --bg-glow-teal: rgba(169, 190, 197, 0.233);
+      --bg-glow-warm: rgba(189, 177, 161, 0.3);
+      --bg-glow-slate: rgba(186, 204, 224, 0.4);
+
+      --glass-header: rgba(246, 249, 253, 0.78);
+      --glass-surface: rgba(255, 255, 255, 0.199);
+      --glass-surface-elevated: rgba(243, 243, 243, 0.86);
+      --glass-surface-hover: rgba(255, 255, 255, 0.95);
+      --glass-border: rgba(15, 23, 42, 0.12);
+      --glass-border-hover: rgba(10, 132, 255, 0.42);
+      --glass-highlight: rgba(255, 255, 255, 0.473);
+      --shadow-glass: rgba(15, 23, 42, 0.12);
+      --shadow-soft: rgba(15, 23, 42, 0.08);
+
+      --text-primary: #141a22;
+      --text-body: #2c3746;
+      --text-secondary: #515e70;
+
+      --accent-primary: #0066cc;
+      --accent-hover: #004ea3;
+      --accent-active: #003d80;
+      --accent-glow: rgba(0, 102, 204, 0.22);
+      --focus-ring: #0a84ff;
     }
 
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-pale);
-      color: #0b192c;
-      /* Subtle retro grid pattern */
-      background-image: 
-        linear-gradient(to right, rgba(0, 50, 160, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0, 50, 160, 0.05) 1px, transparent 1px);
-      background-size: 24px 24px;
+   html {
+      scroll-behavior: smooth;
     }
 
-    .font-mono-retro {
-      font-family: 'Space Mono', monospace;
+   body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 18% 12%, var(--bg-glow-teal) 0%, transparent 45%),
+        radial-gradient(circle at 82% 20%, var(--bg-glow-warm) 0%, transparent 42%),
+        radial-gradient(circle at 50% 85%, var(--bg-glow-slate) 0%, transparent 55%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    .font-pixel {
-      font-family: 'VT323', monospace;
+   a {
+      transition: color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
     }
 
-    /* 90s Sharp Box Shadow */
-    .retro-shadow {
-      box-shadow: 4px 4px 0px #001f54;
-    }
+   a:hover {
+     color: var(--accent-hover);
+   }
 
-    .retro-shadow-sm {
-      box-shadow: 2px 2px 0px #001f54;
-    }
+   a:active {
+     color: var(--accent-active);
+   }
 
-    .retro-shadow-lg {
-      box-shadow: 6px 6px 0px #001f54;
-    }
+   a:focus-visible,
+   button:focus-visible {
+     outline: 2px solid var(--focus-ring);
+     outline-offset: 2px;
+     border-radius: 6px;
+   }
 
-    .retro-shadow-blue {
-      box-shadow: 4px 4px 0px #0055ff;
-    }
+   /* Aero Glass overrides for existing utility classes */
+   html body.bg-gray-200 {
+     background-color: var(--bg-canvas);
+   }
 
-    /* Interactive Sharp Buttons */
-    .btn-retro {
-      position: relative;
-      background-color: #ffffff;
-      color: #000080;
-      border: 2px solid #000080;
-      box-shadow: 3px 3px 0px #000080;
-      font-weight: 700;
-      transition: all 0.1s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      cursor: pointer;
-      text-decoration: none;
-    }
+   html body.text-gray-900 {
+     color: var(--text-primary);
+   }
 
-    .btn-retro:hover {
-      background-color: #000080;
-      color: #ffffff;
-      box-shadow: 4px 4px 0px #002244;
-      transform: translate(-1px, -1px);
-    }
+   html body header.sticky {
+     position: sticky;
+     top: 0;
+     z-index: var(--z-sticky);
+     background-color: var(--glass-header);
+     backdrop-filter: blur(20px) saturate(160%);
+     -webkit-backdrop-filter: blur(20px) saturate(160%);
+     border-color: var(--glass-border);
+     box-shadow: 0 4px 24px var(--shadow-glass), inset 0 -1px 0 var(--glass-border);
+     transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+   }
 
-    .btn-retro:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px #000080;
-    }
+   html body #mobile-menu {
+     position: relative;
+     z-index: var(--z-dropdown);
+     background-color: var(--glass-surface);
+     backdrop-filter: blur(20px) saturate(150%);
+     -webkit-backdrop-filter: blur(20px) saturate(150%);
+     border-color: var(--glass-border);
+     transition: background-color 0.25s ease, border-color 0.25s ease;
+   }
 
-    .btn-retro-primary {
-      background-color: #000080;
-      color: #ffffff;
-      border: 2px solid #000080;
-      box-shadow: 3px 3px 0px #001f54;
-    }
+   html body #mobile-menu a {
+     border-color: var(--glass-border);
+     color: var(--text-primary);
+     transition: background-color 0.2s ease, color 0.2s ease;
+   }
 
-    .btn-retro-primary:hover {
-      background-color: #1040b0;
-      color: #ffffff;
-      border-color: #1040b0;
-      box-shadow: 4px 4px 0px #000080;
-    }
+   html body #mobile-menu a:hover {
+     background-color: var(--glass-surface-hover);
+     color: var(--accent-hover);
+   }
 
-    /* Classic Windows 95/98 Blue Window Titlebar */
-    .win-titlebar {
-      background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
-      color: #ffffff;
-      padding: 4px 8px;
-      font-weight: 700;
-      font-size: 0.875rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 2px solid #001f54;
-      user-select: none;
-    }
+   html body #mobile-menu-button {
+     color: var(--text-secondary);
+     padding: 0.375rem 0.5rem;
+     border-radius: 0.5rem;
+     transition: color 0.2s ease, background-color 0.2s ease;
+   }
 
-    .win-btn {
-      width: 18px;
-      height: 18px;
-      background: #e0e8f5;
-      color: #000080;
-      border-top: 1px solid #ffffff;
-      border-left: 1px solid #ffffff;
-      border-right: 1px solid #708090;
-      border-bottom: 1px solid #708090;
-      font-size: 11px;
-      font-weight: bold;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      line-height: 1;
-    }
+   html body #mobile-menu-button:hover {
+     color: var(--text-primary);
+     background-color: var(--glass-surface-elevated);
+   }
 
-    .win-btn:active {
-      border-top: 1px solid #708090;
-      border-left: 1px solid #708090;
-      border-right: 1px solid #ffffff;
-      border-bottom: 1px solid #ffffff;
-    }
+   /* Theme toggle button beside Guest */
+   .theme-toggle {
+     position: relative;
+     z-index: var(--z-elevated);
+     width: 2rem;
+     height: 2rem;
+     border-radius: 9999px;
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     flex-shrink: 0;
+     background-color: var(--glass-surface-elevated);
+     border: 1px solid var(--glass-border);
+     box-shadow: 0 2px 8px var(--shadow-soft), inset 0 1px 0 var(--glass-highlight);
+     color: var(--text-secondary);
+     cursor: pointer;
+     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+   }
 
-    /* Retro Scanline effect for banner */
-    .scanlines {
-      position: relative;
-    }
-    .scanlines::after {
-      content: " ";
-      display: block;
-      position: absolute;
-      top: 0; left: 0; bottom: 0; right: 0;
-      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%);
-      background-size: 100% 4px;
-      z-index: 10;
-      pointer-events: none;
-      opacity: 0.6;
-    }
+   .theme-toggle:hover {
+     background-color: var(--glass-surface-hover);
+     border-color: var(--glass-border-hover);
+     color: var(--accent-primary);
+     box-shadow: 0 4px 12px var(--shadow-soft), 0 0 10px var(--accent-glow);
+   }
 
-    /* Page fade animations */
-    .fade-in {
-      opacity: 0;
-      animation: fadeInAnimation 0.4s forwards;
-    }
-    .fade-out {
+   .theme-toggle:active {
+     transform: scale(0.95);
+   }
+
+   .theme-toggle svg {
+     width: 1rem;
+     height: 1rem;
+   }
+
+   :root[data-theme="dark"] .theme-toggle .icon-moon,
+   :root[data-theme="light"] .theme-toggle .icon-sun {
+     display: none;
+   }
+
+   html body .banner {
+     position: relative;
+     z-index: var(--z-content);
+     border: 1px solid var(--glass-border);
+     border-radius: var(--radius-lg);
+     box-shadow: 0 10px 28px var(--shadow-soft);
+     transition: border-color 0.25s ease, box-shadow 0.25s ease;
+   }
+
+   html body .banner img {
+     transition: opacity 0.35s ease, transform 0.35s ease, filter 0.25s ease;
+   }
+
+   html body .banner:hover img {
+     transform: scale(1.015);
+     filter: brightness(1.03);
+   }
+
+   html body aside > img {
+     border: 2px solid var(--glass-border);
+     box-shadow: 0 12px 32px var(--shadow-glass);
+     transition: border-color 0.25s ease, box-shadow 0.25s ease;
+   }
+
+   html body .text-gray-900 {
+     color: var(--text-primary);
+   }
+
+   html body .text-gray-700 {
+     color: var(--text-body);
+   }
+
+   html body .text-gray-600 {
+     color: var(--text-secondary);
+   }
+
+   html body .text-blue-900 {
+     color: var(--accent-primary);
+   }
+
+   html body .text-blue-900:hover {
+     color: var(--accent-hover);
+   }
+
+   html body aside a:hover,
+   html body footer a:hover {
+     color: var(--accent-hover);
+     transform: translateY(-1px);
+   }
+
+   html body .bg-gray-100 {
+     background-color: var(--glass-surface);
+     backdrop-filter: blur(18px) saturate(145%);
+     -webkit-backdrop-filter: blur(18px) saturate(145%);
+     border: 1px solid var(--glass-border);
+     border-radius: var(--radius-lg);
+     box-shadow: 0 10px 30px var(--shadow-glass), inset 0 1px 0 var(--glass-highlight);
+     transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+   }
+
+   html body article.bg-gray-100 {
+     background-color: var(--glass-surface-elevated);
+     transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+   }
+
+   html body article.bg-gray-100:hover {
+     background-color: var(--glass-surface-hover);
+     border-color: var(--glass-border-hover);
+     box-shadow: 0 14px 32px var(--shadow-glass), 0 0 20px var(--accent-glow), inset 0 1px 0 var(--glass-highlight);
+     transform: translateY(-2px);
+   }
+
+   html body footer.bg-blue-50 {
+     position: relative;
+     z-index: var(--z-content);
+     background-color: var(--glass-header);
+     backdrop-filter: blur(20px) saturate(160%);
+     -webkit-backdrop-filter: blur(20px) saturate(160%);
+     border-color: var(--glass-border);
+     transition: background-color 0.25s ease, border-color 0.25s ease;
+   }
+
+   /* Back to top button */
+   .back-to-top {
+     position: fixed;
+     right: 1.25rem;
+     bottom: 1.25rem;
+     z-index: var(--z-floating);
+     width: 2.75rem;
+     height: 2.75rem;
+     border-radius: 9999px;
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     background-color: var(--glass-surface-elevated);
+     backdrop-filter: blur(16px) saturate(150%);
+     -webkit-backdrop-filter: blur(16px) saturate(150%);
+     border: 1px solid var(--glass-border);
+     box-shadow: 0 8px 24px var(--shadow-glass), inset 0 1px 0 var(--glass-highlight);
+     color: var(--text-primary);
+     cursor: pointer;
+     opacity: 0;
+     pointer-events: none;
+     transform: translateY(8px);
+     transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+   }
+
+   .back-to-top.visible {
+     opacity: 1;
+     pointer-events: auto;
+     transform: translateY(0);
+   }
+
+   .back-to-top:hover {
+     background-color: var(--glass-surface-hover);
+     border-color: var(--glass-border-hover);
+     color: var(--accent-hover);
+     box-shadow: 0 10px 28px var(--shadow-glass), 0 0 16px var(--accent-glow), inset 0 1px 0 var(--glass-highlight);
+     transform: translateY(-2px);
+   }
+
+   .back-to-top:active {
+     transform: translateY(0);
+   }
+
+  /* Fade in and fade out animations */
+  .fade-in {
+    opacity: 0;
+    animation: fadeInAnimation 0.5s forwards;
+  }
+
+  .fade-out {
+    opacity: 1;
+    animation: fadeOutAnimation 0.5s forwards;
+  }
+
+  @keyframes fadeInAnimation {
+    to {
       opacity: 1;
-      animation: fadeOutAnimation 0.4s forwards;
     }
-    @keyframes fadeInAnimation {
-      to { opacity: 1; }
-    }
-    @keyframes fadeOutAnimation {
-      to { opacity: 0; }
-    }
+  }
 
-    /* Retro ticker marquee */
-    @keyframes ticker {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-50%, 0, 0); }
+  @keyframes fadeOutAnimation {
+    to {
+      opacity: 0;
     }
-    .marquee-wrapper {
-      overflow: hidden;
-      white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
     }
-    .marquee-content {
-      display: inline-block;
-      animation: ticker 25s linear infinite;
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
     }
+  }
   </style>
-</head>
+ </head>
 
-<body class="fade-in min-h-screen flex flex-col">
+ <body class="bg-gray-200 text-gray-900 fade-in">
 
-  <!-- TOP 90s MARQUEE TICKER -->
-  <aside class="bg-[#000080] text-white border-b-2 border-[#001f54] text-xs font-mono-retro py-1.5 px-4 overflow-hidden" aria-label="Status ticker">
-    <div class="marquee-wrapper">
-      <div class="marquee-content flex space-x-8">
-        <span>ROBLOX BUILDER &amp; DESIGNER</span>
-        <span>★</span>
-        <span>AI WERE USED TO HELP NOT FULLY AUTOMATED</span>
-        <span>★</span>
-        <span>COMMISSIONS: <span class="bg-blue-300 text-[#000080] px-1 font-bold">AVAILABLE</span></span>
-        <span>★</span>
-        <span>INDONESIA (GMT+7)</span>
-        <span>★</span>
-        <span>ROBLOX BUILDER &amp; DESIGNER</span>
-        <span>★</span>
-        <span>VIBE CODER</span>
-        <span>★</span>
-        <span>COMMISSIONS: <span class="bg-blue-300 text-[#000080] px-1 font-bold">AVAILABLE</span></span>
-        <span>★</span>
-        <span>INDONESIA (GMT+7)</span>
-        <span>★</span>
-        <span>AI WERE USED TO HELP NOT FULLY AUTOMATED</span>
-        <span>★</span>
-      </div>
+  <header class="border-b border-gray-200 sticky top-0 z-30">
+
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+    <a class="flex items-center space-x-3" href="#">
+     <img alt="A" class="w-12 h-12 rounded-full object-cover" height="48" src="https://png.pngtree.com/png-vector/20230410/ourmid/pngtree-letter-e-logo-vector-png-image_6699445.png" width="48"/>
+      E-Station
+    </a>
+    <div class="flex items-center space-x-3">
+     <div class="hidden md:flex items-center space-x-4">
+      <a class="flex items-center space-x-2" href="#">
+       <img alt="User avatar" class="w-8 h-8 rounded-full object-cover" decoding="async" height="32" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3DpMzGvik_8f7kUGgxvx7S44vK3LY8tZcpw&s" width="32"/>
+       <span class="text-gray-700 font-semibold">
+        Guest
+       </span>
+      </a>
+     </div>
+     <button aria-label="Toggle color theme" aria-pressed="false" class="theme-toggle" id="themeToggle" type="button">
+      <svg aria-hidden="true" class="icon-sun" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+       <circle cx="12" cy="12" r="4"></circle>
+       <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+      <svg aria-hidden="true" class="icon-moon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+       <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+     </button>
+     <button aria-label="Open menu" class="md:hidden text-gray-700 hover:text-gray-900 focus:outline-none" id="mobile-menu-button">
+      <i class="fas fa-bars fa-lg">
+      </i>
+     </button>
     </div>
-  </aside>
+   </div>
 
-  <!-- RETRO HEADER / NAVBAR -->
-  <header class="sticky top-0 z-40 bg-white border-b-2 border-[#000080] retro-shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
-        
-        <!-- Logo / Title -->
-        <a class="flex items-center space-x-3 group" href="index.html">
-          <div class="w-10 h-10 bg-[#000080] text-white border-2 border-[#001f54] flex items-center justify-center font-bold font-mono-retro text-xl shadow-[2px_2px_0px_#1084d0]">
-            E:
-          </div>
-          <div class="flex flex-col">
-            <span class="text-xl font-extrabold tracking-tight text-[#000080] flex items-center gap-1.5 font-mono-retro">
-              E-STATION<span class="text-xs px-1.5 py-0.5 bg-blue-100 text-[#000080] border border-[#000080]">vyrnz</span>
-            </span>
-            <span class="text-[10px] text-gray-500 font-mono-retro tracking-widest uppercase">portfolio</span>
-          </div>
-        </a>
+   <nav aria-label="Mobile menu" class="md:hidden bg-white border-t border-gray-200 hidden" id="mobile-menu">
+     <a class="block px-4 py-3 border-b border-gray-200 font-medium text-gray-700 hover:bg-gray-100" href="#">
+     Portfolio
+    </a>
+     <div class="flex items-center space-x-2">
+      <p>-</p>
+      <img alt="User avatar, placeholder letter U on gray background" class="w-8 h-8 rounded-full object-cover" height="32" src="https://storage.googleapis.com/a1aa/image/70f9f07f-710b-457f-caee-330504343494.jpg" width="32"/>
+      <span class="text-gray-700 font-semibold">
+       Guest
+      </span>
+     </div>
+   </nav>
 
-        <!-- Desktop Navigation Tabs -->
-        <nav aria-label="Main Navigation" class="hidden md:flex items-center space-x-1 font-mono-retro text-sm">
-          <a href="index.html" class="px-3 py-1.5 bg-[#000080] text-white border-2 border-[#000080] font-bold">
-            [01] Home
-          </a>
-          <a href="roblox.html" class="px-3 py-1.5 bg-white text-[#000080] border-2 border-[#000080] hover:bg-blue-50 font-bold transition">
-            [02] Roblox Works
-          </a>
-          <a href="https://github.com/vyrnz" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-white text-[#000080] border-2 border-[#000080] hover:bg-blue-50 font-bold transition">
-            [03] GitHub
-          </a>
-        </nav>
-
-        <!-- System Clock & Status Indicator -->
-        <div class="hidden lg:flex items-center space-x-3 font-mono-retro text-xs">
-          <div class="bg-blue-50 border-2 border-[#000080] px-3 py-1.5 flex items-center space-x-2">
-            <span class="w-2.5 h-2.5 bg-yellow-500 inline-block animate-pulse"></span>
-            <span class="font-bold text-[#000080]">STATUS: VARIES</span>
-          </div>
-          <div class="bg-white border-2 border-[#000080] px-3 py-1.5 text-gray-700 font-bold" id="retro-clock">
-            --:--:--
-          </div>
-        </div>
-
-        <!-- Mobile Menu Hamburger Button -->
-        <div class="md:hidden flex items-center">
-          <button id="mobile-menu-button" aria-label="Toggle navigation menu" class="btn-retro px-3 py-1.5 text-sm">
-            <i class="fas fa-bars"></i> MENU
-          </button>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- Mobile Dropdown Navigation -->
-    <nav id="mobile-menu" aria-label="Mobile Navigation" class="hidden md:hidden bg-white border-t-2 border-[#000080] p-4 space-y-2 font-mono-retro text-sm">
-      <a href="index.html" class="block p-2 bg-[#000080] text-white font-bold border border-[#000080]">
-        [01] Home (index.html)
-      </a>
-      <a href="roblox.html" class="block p-2 bg-blue-50 text-[#000080] font-bold border border-[#000080] hover:bg-blue-100">
-        [02] Roblox Portfolio (roblox.html)
-      </a>
-      <a href="https://github.com/vyrnz" target="_blank" rel="noopener noreferrer" class="block p-2 bg-white text-[#000080] font-bold border border-[#000080] hover:bg-blue-50">
-        [03] GitHub Profile
-      </a>
-    </nav>
   </header>
 
-  <!-- MAIN WRAPPER -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full space-y-8">
 
-    <!-- HERO WINDOW: Windows 95/98 Style App Window -->
-    <section class="bg-white border-2 border-[#001f54] retro-shadow-lg" aria-label="Welcome Window">
-      
-      <!-- Window Titlebar -->
-      <div class="win-titlebar font-mono-retro">
-        <div class="flex items-center space-x-2">
-          <i class="fas fa-desktop text-white text-xs"></i>
-          <span class="tracking-wide">E-Station_Portal.exe [Active Session - vyrnz]</span>
-        </div>
-        <div class="flex items-center space-x-1">
-          <span class="win-btn" title="Minimize">_</span>
-          <span class="win-btn" title="Maximize">□</span>
-          <span class="win-btn" title="Close">✕</span>
-        </div>
-      </div>
+   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
 
-      <!-- Window Menu Bar -->
-      <div class="bg-[#f0f4fa] border-b-2 border-[#001f54] px-3 py-1 text-xs font-mono-retro text-gray-700 flex space-x-4">
-        <span class="cursor-pointer hover:bg-[#000080] hover:text-white px-1">File</span>
-        <span class="cursor-pointer hover:bg-[#000080] hover:text-white px-1">Edit</span>
-        <span class="cursor-pointer hover:bg-[#000080] hover:text-white px-1">View</span>
-        <span class="cursor-pointer hover:bg-[#000080] hover:text-white px-1">Roblox</span>
-        <span class="cursor-pointer hover:bg-[#000080] hover:text-white px-1">Help</span>
-      </div>
-
-      <!-- Banner Area with Sharp Borders & Retro Scanlines -->
-      <div class="relative border-b-2 border-[#001f54] scanlines max-h-72 overflow-hidden bg-slate-900">
-        <img src="img/33.webp" alt="E-Station Banner" class="w-full h-56 md:h-72 object-cover object-center filter contrast-105"/>
-        <div class="absolute bottom-3 left-4 bg-white/95 border-2 border-[#000080] px-3 py-1 text-xs font-mono-retro font-bold text-[#000080] retro-shadow-sm backdrop-blur-sm">
-          DIR: C:\USERS\VYRNZ\PORTFOLIO\IMG\PROFILE.PNG
-        </div>
-      </div>
-
-      <!-- Hero Profile Body -->
-      <div class="p-6 md:p-8 bg-white">
-        <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
-          
-          <!-- Sharp Avatar Box -->
-          <div class="flex-shrink-0 flex flex-col items-center">
-            <div class="relative">
-              <div class="w-40 h-40 bg-[#000080] border-4 border-[#000080] retro-shadow overflow-hidden bg-white">
-                <img 
-                  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3DpMzGvik_8f7kUGgxvx7S44vK3LY8tZcpw&s" 
-                  alt="vyrnz avatar" 
-                  class="w-full h-full object-cover filter contrast-110"
-                />
-              </div>
-              <div class="absolute -bottom-2 -right-2 bg-[#000080] text-white border-2 border-white px-2 py-0.5 text-[11px] font-mono-retro font-bold">
-                ?????
-              </div>
-            </div>
-            
-            <div class="mt-4 text-center">
-              <span class="inline-block bg-blue-100 text-[#000080] border-2 border-[#000080] px-2.5 py-1 text-xs font-mono-retro font-bold">
-                ID: vyrnz
-              </span>
-            </div>
-          </div>
-
-          <!-- Hero Details & Bio Highlights -->
-          <div class="flex-grow text-center md:text-left space-y-4">
-            
-            <div class="space-y-1">
-              <div class="inline-flex items-center gap-2 bg-blue-50 border border-blue-300 px-2 py-0.5 text-xs font-mono-retro text-[#000080]">
-                <span>LOCATION: INDONESIA</span>
-                <span>•</span>
-                <span>OPEN FOR WORK</span>
-              </div>
-              <h1 class="text-3xl md:text-5xl font-extrabold text-[#000080] tracking-tight">
-                Freelancer &amp; Creator
-              </h1>
-              <p class="text-lg md:text-xl font-bold text-gray-700 font-mono-retro">
-                Roblox Builder &amp; Designer <span class="text-blue-500">/</span> Vibe Coder
-              </p>
-            </div>
-
-            <p class="text-gray-600 max-w-2xl leading-relaxed text-sm md:text-base">
-              Ignore this line, this is just a placeholder. Im too lazy to write a proper description.
-            </p>
-
-            <!-- Retro Action Buttons -->
-            <div class="pt-2 flex flex-wrap gap-3 justify-center md:justify-start font-mono-retro text-xs md:text-sm">
-              <a href="roblox.html" class="btn-retro btn-retro-primary px-4 py-2.5">
-                <i class="fas fa-cube"></i> ROBLOX SHOWCASE (50+)
-              </a>
-              <a href="https://discord.gg/BVqn7aqp" target="_blank" rel="noopener noreferrer" class="btn-retro px-4 py-2.5">
-                <i class="fab fa-discord text-indigo-700"></i> DISCORD
-              </a>
-              <a href="https://github.com/vyrnz" target="_blank" rel="noopener noreferrer" class="btn-retro px-4 py-2.5">
-                <i class="fab fa-github"></i> GITHUB
-              </a>
-              <a href="mailto:awansetiawanind@gmail.com" class="btn-retro px-4 py-2.5">
-                <i class="fas fa-envelope text-red-600"></i> SEND EMAIL
-              </a>
-            </div>
-
-          </div>
-
-        </div>
-      </div>
-
+    <section class="banner w-full h-64 overflow-hidden rounded-lg mb-8">
+      <img src="img/33.webp" alt="Banner Image" class="w-full h-full object-cover" width="1280" height="256" decoding="async"/>
     </section>
 
-    <!-- TWO COLUMN LAYOUT: ABOUT ME (LEFT) & SYSTEM OVERVIEW (RIGHT) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      
-      <!-- LEFT WINDOW: about_me.txt -->
-      <section class="lg:col-span-7 bg-white border-2 border-[#001f54] retro-shadow" aria-label="About Me Section">
-        
-        <div class="win-titlebar font-mono-retro">
-          <div class="flex items-center space-x-2">
-            <i class="fas fa-file-alt text-white text-xs"></i>
-            <span>C:\DOCUMENTS\ABOUT_ME.TXT</span>
-          </div>
-          <div class="flex items-center space-x-1">
-            <span class="win-btn">_</span>
-            <span class="win-btn">□</span>
-            <span class="win-btn">✕</span>
-          </div>
-        </div>
+    <section class="flex flex-col md:flex-row md:space-x-8"> 
 
-        <div class="p-6 space-y-6">
-          
-          <div class="border-l-4 border-[#000080] pl-4 py-1 bg-blue-50/50">
-            <h2 class="text-xl font-bold text-[#000080] font-mono-retro uppercase tracking-wide">
-              // Profile Narrative
-            </h2>
-          </div>
-
-          <div class="text-gray-700 space-y-4 leading-relaxed text-sm md:text-base">
-            <p>
-              I am a front-end developer with hands-on experience in building structured, responsive user interfaces and testing web platforms. I create both web applications and 3D virtual spaces that prioritize style, performance, and user engagement.
-            </p>
-            <p>
-              Beyond coding, I've spent extensive time designing detailed game spaces, structural models, and environment atmospheres inside Roblox Studio. When I'm away from my keyboard, you'll usually find me listening to music, diving into video games, or watching movies.
-            </p>
-            <p>
-              Again ignore all the above, the AI changed few stuff. I no like it, too lazy to fix it.
-            </p>
-          </div>
-
-          <!-- Skills Grid -->
-          <div class="space-y-3 pt-2 border-t-2 border-dashed border-blue-200">
-            <h3 class="text-xs font-bold text-[#000080] uppercase tracking-wider font-mono-retro">
-              [ACTIVE SKILLSETS &amp; CAPABILITIES]
-            </h3>
-            
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 font-mono-retro text-xs">
-              
-              <div class="bg-blue-50 border-2 border-[#000080] p-2 flex items-center space-x-2">
-                <i class="fab fa-html5 text-orange-600 text-sm"></i>
-                <span class="font-bold text-[#000080]">HTML5 Code</span>
-              </div>
-
-              <div class="bg-blue-50 border-2 border-[#000080] p-2 flex items-center space-x-2">
-                <i class="fab fa-css3-alt text-blue-600 text-sm"></i>
-                <span class="font-bold text-[#000080]">CSS</span>
-              </div>
-
-              <div class="bg-blue-50 border-2 border-[#000080] p-2 flex items-center space-x-2">
-                <i class="fab fa-js text-yellow-500 text-sm"></i>
-                <span class="font-bold text-[#000080]">Vibe Coding</span>
-              </div>
-
-              <div class="bg-blue-50 border-2 border-[#000080] p-2 flex items-center space-x-2">
-                <i class="fas fa-cubes text-purple-600 text-sm"></i>
-                <span class="font-bold text-[#000080]">Roblox Studio</span>
-              </div>
-
-              <div class="bg-blue-50 border-2 border-[#000080] p-2 flex items-center space-x-2">
-                <i class="fas fa-layer-group text-emerald-600 text-sm"></i>
-                <span class="font-bold text-[#000080]">Level Design</span>
-              </div>
-
-              <div class="bg-blue-50 border-2 border-[#000080] p-2 flex items-center space-x-2">
-                <i class="fas fa-vial text-pink-600 text-sm"></i>
-                <span class="font-bold text-[#000080]">QA &amp; Testing</span>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- Quick Specs Notice -->
-          <div class="bg-white border-2 border-[#000080] p-3 text-xs font-mono-retro flex items-center justify-between">
-            <span class="text-gray-600">ROBLOX BUILDING/DESIGNER</span>
-            <span class="bg-[#000080] text-white px-2 py-0.5 font-bold">READY FOR HIRE</span>
-          </div>
-
-        </div>
-
-      </section>
-
-      <!-- RIGHT WINDOW: CONNECT & QUICK ACCESS -->
-      <section class="lg:col-span-5 bg-white border-2 border-[#001f54] retro-shadow flex flex-col justify-between" aria-label="Quick Connect Window">
-        
-        <div>
-          <div class="win-titlebar font-mono-retro">
-            <div class="flex items-center space-x-2">
-              <i class="fas fa-network-wired text-white text-xs"></i>
-              <span>CONNECT.EXE \\ SOCIAL_LINKS</span>
-            </div>
-            <div class="flex items-center space-x-1">
-              <span class="win-btn">_</span>
-              <span class="win-btn">□</span>
-              <span class="win-btn">✕</span>
-            </div>
-          </div>
-
-          <div class="p-6 space-y-4">
-            
-            <p class="text-xs font-mono-retro text-gray-500 uppercase tracking-wide">
-              SOCIAL MEDIA &amp; INQURIES:
-            </p>
-
-            <!-- Links list with sharp 90s button style -->
-            <div class="space-y-3 font-mono-retro text-sm">
-              
-              <!-- Discord -->
-              <a href="https://discord.gg/BVqn7aqp" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 bg-white border-2 border-[#000080] hover:bg-blue-50 transition group retro-shadow-sm">
-                <div class="flex items-center space-x-3">
-                  <div class="w-8 h-8 bg-[#5865F2] text-white flex items-center justify-center font-bold">
-                    <i class="fab fa-discord"></i>
-                  </div>
-                  <div>
-                    <span class="font-bold text-[#000080] block">Discord Server</span>
-                    <span class="text-xs text-gray-500">discord.gg/BVqn7aqp</span>
-                  </div>
-                </div>
-                <span class="text-xs font-bold text-[#000080] group-hover:translate-x-1 transition-transform">[JOIN ➔]</span>
-              </a>
-
-              <!-- YouTube -->
-              <a href="https://www.youtube.com/@BeyondCas" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 bg-white border-2 border-[#000080] hover:bg-blue-50 transition group retro-shadow-sm">
-                <div class="flex items-center space-x-3">
-                  <div class="w-8 h-8 bg-[#FF0000] text-white flex items-center justify-center font-bold">
-                    <i class="fab fa-youtube"></i>
-                  </div>
-                  <div>
-                    <span class="font-bold text-[#000080] block">YouTube Channel</span>
-                    <span class="text-xs text-gray-500">@BeyondCas</span>
-                  </div>
-                </div>
-                <span class="text-xs font-bold text-[#000080] group-hover:translate-x-1 transition-transform">[WATCH ➔]</span>
-              </a>
-
-              <!-- GitHub -->
-              <a href="https://github.com/vyrnz" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 bg-white border-2 border-[#000080] hover:bg-blue-50 transition group retro-shadow-sm">
-                <div class="flex items-center space-x-3">
-                  <div class="w-8 h-8 bg-[#24292e] text-white flex items-center justify-center font-bold">
-                    <i class="fab fa-github"></i>
-                  </div>
-                  <div>
-                    <span class="font-bold text-[#000080] block">GitHub Profile</span>
-                    <span class="text-xs text-gray-500">github.com/vyrnz</span>
-                  </div>
-                </div>
-                <span class="text-xs font-bold text-[#000080] group-hover:translate-x-1 transition-transform">[VIEW ➔]</span>
-              </a>
-
-              <!-- Email -->
-              <a href="mailto:awansetiawanind@gmail.com" class="flex items-center justify-between p-3 bg-white border-2 border-[#000080] hover:bg-blue-50 transition group retro-shadow-sm">
-                <div class="flex items-center space-x-3">
-                  <div class="w-8 h-8 bg-[#EA4335] text-white flex items-center justify-center font-bold">
-                    <i class="fas fa-envelope"></i>
-                  </div>
-                  <div>
-                    <span class="font-bold text-[#000080] block">Email Direct</span>
-                    <span class="text-xs text-gray-500">awansetiawanind@gmail.com</span>
-                  </div>
-                </div>
-                <span class="text-xs font-bold text-[#000080] group-hover:translate-x-1 transition-transform">[SEND ➔]</span>
-              </a>
-
-            </div>
-
-          </div>
-        </div>
-
-        <!-- Retro Badge Box -->
-        <div class="p-4 bg-blue-50 border-t-2 border-[#001f54] text-xs font-mono-retro space-y-2">
-          <div class="flex items-center justify-between text-gray-600">
-            <span>VISITOR COUNTER:</span>
-            <span class="bg-[#000080] text-yellow-300 font-bold px-2 py-0.5 tracking-widest text-sm">#000067</span>
-          </div>
-          <div class="text-[11px] text-gray-500">
-            SECURE CONNECTION • NO FLOCKS CAMERA • 67 VERY FUNNY
-          </div>
-        </div>
-
-      </section>
-
-    </div>
-
-    <!-- PORTFOLIO SHOWCASE EXPLORER WINDOW -->
-    <section class="bg-white border-2 border-[#001f54] retro-shadow-lg" aria-label="Projects Explorer">
-      
-      <!-- Explorer Titlebar -->
-      <div class="win-titlebar font-mono-retro">
-        <div class="flex items-center space-x-2">
-          <i class="fas fa-folder-open text-white text-xs"></i>
-          <span>EXPLORER.EXE :: C:\PORTFOLIO\FEATURED_PROJECTS</span>
-        </div>
-        <div class="flex items-center space-x-1">
-          <span class="win-btn">_</span>
-          <span class="win-btn">□</span>
-          <span class="win-btn">✕</span>
-        </div>
+     <aside class="md:w-1/3 flex flex-col items-center md:items-start">
+      <img alt="" class="rounded-full w-48 h-48 object-cover shadow-lg" decoding="async" height="300" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3DpMzGvik_8f7kUGgxvx7S44vK3LY8tZcpw&s" width="300"/>
+      <h1 class="mt-6 text-3xl font-bold text-gray-900">
+       Freelancer 
+      </h1>
+      <p class="mt-2 text-gray-600 text-center md:text-left max-w-xs">
+       Roblox Builder &amp; Designer
+      </p>
+      <div class="mt-4 flex space-x-4">
+      <a aria-label="Discord profile" class="text-gray-600 hover:text-gray-900 transition" href="https://discord.gg/BVqn7aqp" rel="noopener noreferrer" target="_blank">
+       <i class="fab fa-discord fa-2x"></i>
+      </a>
+     <a aria-label="YouTube profile" class="text-gray-600 hover:text-gray-900 transition" href="https://www.youtube.com/@BeyondCas" rel="noopener noreferrer" target="_blank">
+      <i class="fab fa-youtube fa-2x"></i>
+     </a>
+     <a aria-label="GitHub profile" class="text-gray-600 hover:text-gray-900 transition" href="https://github.com/vyrnz" rel="noopener noreferrer" target="_blank">
+      <i class="fab fa-github fa-2x"></i>
+     </a>
+     <a aria-label="Email" class="text-gray-600 hover:text-gray-900 transition" href="mailto:awansetiawanind@gmail.com" rel="noopener noreferrer" target="_blank">
+      <i class="fas fa-envelope fa-2x"></i>
+     </a>
+       </div>
       </div>
+     </aside>
 
-      <!-- Address / Path bar -->
-      <div class="bg-blue-50 border-b-2 border-[#001f54] p-2 flex items-center space-x-2 text-xs font-mono-retro">
-        <span class="font-bold text-[#000080]">Address:</span>
-        <div class="flex-grow bg-white border border-[#000080] px-2 py-1 text-gray-700 flex items-center justify-between">
-          <span>https://vyrnz.github.io/portfolio/</span>
-          <i class="fas fa-globe text-blue-500 text-xs"></i>
-        </div>
-        <button onclick="window.location.reload()" class="btn-retro px-2 py-1 text-xs">
-          <i class="fas fa-sync-alt"></i> Refresh
-        </button>
+     <section class="mt-1">
+      <h2 class="text-2xl font-semibold text-gray-900 mb-6">
+       About Me
+      </h2>
+      <div class="bg-gray-100 rounded-lg shadow-md p-6 max-w-150xl mx-auto text-gray-700 leading-relaxed">
+       <p>
+        I am a front-end developer with over 8 months of experience in web development.<br> I have worked on a variety of projects, from small personal websites and other projects.<br> 
+          My areas of expertise include HTML, CSS, JavaScript, and testing web or apps. <!-- I am also familiar with various frameworks and libraries, such as React, Vue, and Angular.--><br> 
+          When I am not coding, I enjoy listening to music, playing video games, and watching movies.<br>
+       </p>
+       <p class="mt-4">
+        My skills are:<br>
+        ● Designing <br>
+        ● Creative <br>
+        ● HTML Coding<br>
+        ● CSS Coding<br>
+        ● JS Coding
+       </p>
       </div>
+     </section>
 
-      <!-- Projects Grid -->
-      <div class="p-6 md:p-8">
-        <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-dashed border-blue-200 pb-4">
-          <div>
-            <h2 class="text-2xl font-extrabold text-[#000080] tracking-tight font-mono-retro">
-              [DIRECTORY: 4 ENTRIES]
-            </h2>
-            <p class="text-xs text-gray-500 font-mono-retro mt-1">
-              Wow, good work.. this is very useless -vyrnz
-            </p>
+     <section class="md:w-2/3 mt-10 md:mt-0">
+
+      <section class="mt-16 mb-16">
+        <h2 class="text-2xl font-semibold text-gray-900 mb-6">
+         Portfolio
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-7xl mx-auto text-center">
+
+         <article class="bg-gray-100 rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow cursor-pointer flex flex-col">
+          <img alt="s" class="w-full h-5 object-cover" decoding="async" height="50" loading="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAACoCAMAAABt9SM9AAAAe1BMVEUAAAD////7+/tEREQLCwvu7u7i4uIpKSl0dHTy8vL39/doaGjm5uZdXV3Pz8+7u7urq6s/Pz84ODgfHx/c3NxtbW1SUlJ7e3sVFRXS0tKMjIyFhYWVlZWbm5ulpaVkZGTExMRXV1cjIyMxMTHAwMC0tLRDQ0OAgIATExNy2obaAAAD4ElEQVR4nO3Za3uaMByGcUBBQbQesJ4PrXX1+3/CkfwTCMRd17Y6ndv9e9MQAzWPSQgaBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwX71159Fv4e/TrTXqN2GYv/SnP38Jv342nPcPJ3OwvDRa6YPL8vff90MUcS1frau3/xEqWbIfOI17udM6Xq2ldpWWB9m8deHBKNVXKDb6cJjqc5J3dTBL9EH6+ke7dntx2JDaPmdVVbba2hnZi5qtY/1Cosv9xmWXo7pVrlsd5eCsymMpv9ypjzfTCisMZSS9NiujDz0+2mGFkaq9EtYp9a45M+eWo2liPoV79/XLvLBCXb31qsP85IcV7oKrYWWtZsOybmEuU05992N5Jn5YeiVa+WGl1chKFak8BtfCGnnnLutrrufyd/SA3n6RhLUezOdzM5o+ytpLe2iEeoWRsBJ9oqxBquyFNbQRjY65KY7L6p4UM8k5mj2iu18jYb3p8q7q/8D0y/ZV2diwct148+ORNaoDCj6dodWY25u7dvM2JKyhLvd1OS5Le+nQPnjbF7Z3vSqs19JBcry6ZslkPcuBWaoOQdVSW925nzchYcmGR3JRa0ni9NBMKpWhv8AHgR/Wm0wzux2Vl/VK6Nxjv92xjzcjYSVFKatmz1SKqV5W9vWkaoeV6ZDbYclYKuzh3hlne3vm7q6dvBX/bvhu56OZKuYmpm703qZUT99fCGtszyyCZ+SFpUbQi/Pxd029KvvTUKXVDusgw/LdHMrk3tavaOv7dvM22mHpRxB7EyzOg9nBGWUSVjwoNxqDs65Wd8Z2WF0n6iog/Rjl7OurJe2ZtMLSPew4FWnsvODus5Yyyt5tWM5+vHAGz1ACysp7qR2w4gn3pCas3aIvBb2WbEKfvnu5YZk729SGFecimdrdQpjstnYvrwas2bwVJsv+j9/U36ralPbrLnhPK+aJ2YSVjUors3z1GrsnZVJP4/r0ctJ1zd22M3Ev+VTqTakZIMHVsI66sb/AZ0E7rKgM69Ru9hlU39GMn/cbGiesN+mCvm31z83vWMzDiR+Wau2HVT0dOq3M3FQfhl3ohw/q829zHnfMgDIvnNZHJzC5d3lhHVXtlbCCjjMTIzW1T+ZUfR/oO8E9kzyMokjCmqhiVD4QVobbQgKTNT3oZVEti4uFri3CyK2eSNu1iSsd6w3XUS5upt7I+1dPYdJR5Kv3qS43f9WZzcdJ1cduxzG9NC5RsdXB62K9/RzKbxSX5ovLzpV/9W+YLp7tlwUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/73v3yUmylrRriYAAAAASUVORK5CYII=" width="600"/>
+          <div class="p-5 flex flex-col flex-grow">
+           <a href="roblox.html" class="text-lg font-semibold text-blue-900 mb-2">
+            Roblox
+           </a>
           </div>
-          <a href="roblox.html" class="btn-retro btn-retro-primary px-3 py-1.5 text-xs font-mono-retro">
-            <i class="fas fa-external-link-alt"></i> Full Roblox Gallery \\ 50+ SHOWCASE
-          </a>
-        </div>
+         </article>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+         <article class="bg-gray-100 rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow cursor-pointer flex flex-col">
+          <img alt="rs" class="w-full h-5 object-cover" decoding="async" height="50" loading="lazy" src="data:image/png;base64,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" width="600"/>
+          <div class="p-5 flex flex-col flex-grow">
+           <a href="https://github.com/vyrnz" class="text-lg font-semibold text-blue-900 mb-2">
+            Github
+           </a>
+          </div>
+         </article>
 
-          <!-- Card 1: Roblox Works -->
-          <article class="bg-white border-2 border-[#000080] retro-shadow-sm flex flex-col group hover:border-[#1084d0] transition-colors">
-            <div class="win-titlebar text-[11px] py-1">
-              <span>PROJECT_404.RBLX</span>
-              <i class="fas fa-cube"></i>
-            </div>
-            <div class="h-40 overflow-hidden border-b-2 border-[#000080] relative bg-slate-900">
-              <img src="img/DaTown (1).webp" alt="Roblox Cityscape" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
-              <div class="absolute bottom-2 left-2 bg-[#000080] text-white text-[10px] font-mono-retro px-1.5 py-0.5 font-bold">
-                50+ BUILDS
-              </div>
-            </div>
-            <div class="p-4 flex flex-col flex-grow justify-between space-y-4">
-              <div>
-                <span class="text-[10px] font-mono-retro font-bold text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 inline-block mb-1">
-                  ROBLOX STUDIO
-                </span>
-                <h3 class="text-lg font-bold text-[#000080] group-hover:text-blue-600 transition">
-                  Roblox Portfolio
-                </h3>
-                <p class="text-xs text-gray-600 mt-2 leading-relaxed">
-                  Interactive towns, high-speed parkour maps, parliment architectures, and Blender environment assets.
-                </p>
-              </div>
-              <a href="roblox.html" class="btn-retro btn-retro-primary w-full py-2 text-xs font-mono-retro">
-                OPEN DIRECTORY ➔
-              </a>
-            </div>
-          </article>
+         <article class="bg-gray-100 rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow cursor-pointer flex flex-col">
+          <img alt="e" class="w-full h-5 object-cover" height="50" src="data:image/png;base64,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" width="600"/>
+          <div class="p-5 flex flex-col flex-grow">
+           <a href="https://beyondcasual.itch.io" class="text-lg font-semibold text-blue-900 mb-2">
+            Itch.io
+           </a>
+          </div>
+         </article>
 
-          <!-- Card 2: GitHub -->
-          <article class="bg-white border-2 border-[#000080] retro-shadow-sm flex flex-col group hover:border-[#1084d0] transition-colors">
-            <div class="win-titlebar text-[11px] py-1">
-              <span>SOURCE_CODE.GIT</span>
-              <i class="fab fa-github"></i>
-            </div>
-            <div class="h-40 overflow-hidden border-b-2 border-[#000080] relative bg-slate-900">
-              <img src="img/gtg.png" alt="Coding Projects" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
-              <div class="absolute bottom-2 left-2 bg-[#000080] text-white text-[10px] font-mono-retro px-1.5 py-0.5 font-bold">
-                REPOSITORIES
-              </div>
-            </div>
-            <div class="p-4 flex flex-col flex-grow justify-between space-y-4">
-              <div>
-                <span class="text-[10px] font-mono-retro font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 inline-block mb-1">
-                  GIT &amp; WEB CODE
-                </span>
-                <h3 class="text-lg font-bold text-[#000080] group-hover:text-blue-600 transition">
-                  GitHub
-                </h3>
-                <p class="text-xs text-gray-600 mt-2 leading-relaxed">
-                  Public open-source code, web design experiments, responsive sites, and developer portfolio projects.
-                </p>
-              </div>
-              <a href="https://github.com/vyrnz" target="_blank" rel="noopener noreferrer" class="btn-retro w-full py-2 text-xs font-mono-retro">
-                VIEW GITHUB ➔
-              </a>
-            </div>
-          </article>
-
-          <!-- Card 3: Itch.io -->
-          <article class="bg-white border-2 border-[#000080] retro-shadow-sm flex flex-col group hover:border-[#1084d0] transition-colors">
-            <div class="win-titlebar text-[11px] py-1">
-              <span>MY_GAMES.EXE</span>
-              <i class="fas fa-gamepad"></i>
-            </div>
-            <div class="h-40 overflow-hidden border-b-2 border-[#000080] relative bg-slate-900">
-              <img src="img/sas.png" alt="Itch.io Games" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
-              <div class="absolute bottom-2 left-2 bg-[#000080] text-white text-[10px] font-mono-retro px-1.5 py-0.5 font-bold">
-                IM COOKED 🥀
-              </div>
-            </div>
-            <div class="p-4 flex flex-col flex-grow justify-between space-y-4">
-              <div>
-                <span class="text-[10px] font-mono-retro font-bold text-red-700 bg-red-50 border border-red-200 px-1.5 py-0.5 inline-block mb-1">
-                  ITCH.IO PROJECTS
-                </span>
-                <h3 class="text-lg font-bold text-[#000080] group-hover:text-blue-600 transition">
-                  Itch.io
-                </h3>
-                <p class="text-xs text-gray-600 mt-2 leading-relaxed">
-                  Experimental games, interactive mechanics tests, and standalone projects published under BeyondCas.
-                </p>
-              </div>
-              <a href="https://beyondcasual.itch.io" target="_blank" rel="noopener noreferrer" class="btn-retro w-full py-2 text-xs font-mono-retro">
-                PLAY ON ITCH ➔
-              </a>
-            </div>
-          </article>
-
-          <!-- Card 4: YouTube -->
-          <article class="bg-white border-2 border-[#000080] retro-shadow-sm flex flex-col group hover:border-[#1084d0] transition-colors">
-            <div class="win-titlebar text-[11px] py-1">
-              <span>FUNNY_CAT.MP4</span>
-              <i class="fab fa-youtube"></i>
-            </div>
-            <div class="h-40 overflow-hidden border-b-2 border-[#000080] relative bg-slate-900">
-              <img src="img/OLD.webp" alt="YouTube Showcase" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
-              <div class="absolute bottom-2 left-2 bg-[#000080] text-white text-[10px] font-mono-retro px-1.5 py-0.5 font-bold">
-                I COOKED 🔥
-              </div>
-            </div>
-            <div class="p-4 flex flex-col flex-grow justify-between space-y-4">
-              <div>
-                <span class="text-[10px] font-mono-retro font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 inline-block mb-1">
-                  MEDIA &amp; TIMELAPSE
-                </span>
-                <h3 class="text-lg font-bold text-[#000080] group-hover:text-blue-600 transition">
-                  YouTube
-                </h3>
-                <p class="text-xs text-gray-600 mt-2 leading-relaxed">
-                  Speedbuilds, 3D modeling walkthroughs, environment fly-throughs, and creative showcase reels.
-                </p>
-              </div>
-              <a href="https://www.youtube.com/@BeyondCas" target="_blank" rel="noopener noreferrer" class="btn-retro w-full py-2 text-xs font-mono-retro">
-                SUBSCRIBE ➔
-              </a>
-            </div>
-          </article>
+         <article class="bg-gray-100 rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow cursor-pointer flex flex-col">
+          <img alt="e" class="w-full h-5 object-cover" decoding="async" height="50" loading="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAT4AAACfCAMAAABX0UX9AAAAk1BMVEXMIB7////RMTDKAADMHhzKGxj99fTQPDvOISDLGBXstbT119fLExDddXX++PjLAADWV1bww8LkmJfXUE/TSEf34uLturn13t3mn5712djKExDwxsXkk5PJDAbOJyX45+byzs3aZWTRNzfqrazhhIP67u3ff3/cbWzeeXnmnp3jjo3VU1LPKyrrr6/TQ0LUS0rZZmZ2Q/pgAAAIu0lEQVR4nO2d6WLyKhCGVSAmiom1rlE07lat9v6v7jBANmu/xq2W03n+NLHRhteBGYYhLZUQBEEQBEEQBEEQBEEQBEEQBEEQBEEQBEEQBEEQBEEQBEEQBEEQBEEQBEEeBn32DdgApdSThFwoCCEB0QQnkBR9LefwTvkBz27Dk6Ch1ETMjrtdc73abketVqtW69YlA6CXR71Wr0fdWk1eONqOVo1mc/da4VJZzv6csdLAW/ejzmTpl6/H95eTTjRvUMKe3Z4fhXLeX96g2wnLeYk/u0k/CWneUTzAmZK/03/J5r7iAds/o59o3F+9cnlFnt2un4HNJo+Qz6n+Cf9BRf8R6pXLteDZTfsJWOXObiPGDvNT8wQZ78enLHf6PfwBfkOzFY9p8T2hs9cj4GrBqKvOXiuF9RPdR8kX/X75qDfV97rQgapY6NOpV/QDxo5+Q+UTzTOSOFXqul4xg5W999cHL9TtqHvt6jiBaFvq8KI37hmRdpydELbPSuJRWjTS+bBg7kHm6lYnarijrg5C3gsHXXylm9r8ZK7e8bxFyfcUlO/NgtDZ9F7/FdofN3kdFn27Uf8h8tkQulCqDU75OTP0LVnhmMH0dpCPJtk6OKK3y1cXv9/6SuRd3esQ+mswVMfd4r2GRLqpx0CIUGj9qAc5UHJ+7LtAvl5ogXyhbsxkT+XQp0Pg4n2XEhM0O4AfwXcgB1B15twq38SGtCkbawWmITVu1CmeMqdBbs5R1/KdE+4K+ZyZBfKVyIu62T4pET19HcZ+9/ulB8py6eXBXeUrH4tGn8/ETLsiTkldHa0EKMcEGY9dIhJ/wNXKDpwxvcYj+xY75Np7X+uzQz66Vxa0lBGtOvBnDAa12eil0+kNR1Vji2LUBQ5MalaDo750jN7uS/mcl6FEeZYeHL50cvJ1N9NGLWO6Tnex2az6vezHfY6GfiPGe67JVJuhlIWSbTyoOdtA2R/RXnnnxREd9NR/yNdRq5GvcDhS1vqekW8wDUTIg3Vip91qIDjnxF1kBtNGYRf2TMRW3ezchMAQAZJRRpS5sj8zRMrwmrX9WKt4ynxOPuj12hm1IKYktVi+cFN31ayQkjhXuA1MkoeKQ5p93Vowa4N8sbamYAA//DYr8bwqG9X8s/KtcxcOCsnHdjMjFqvo7tsPUi8lmkmXHv3+nEsJjGCglVH3PZCT+nCQU6UDrT0r30m2r5j1ybhaSB9E4S+rcaNTglc96Y1Aw8QkIRiwAdJSd6vnX28iGdGilpZMxdHn5VtdIR/19q1un6ZSjeBt4bTb3crvibJqbH6WyJcLP6S7E1rOdznea0uA0e+sfCS/0FGw87Yn5jMph0m2L92RvAd410JGQ3H8ZI18NEiH655L4zzAQTrZg1JqKIrJV9R1wIsTcOjhFI4g1a39l/oAMwu3R7447aSNggo99EFP0jM6aOAd5VNh8xIGOmX3ECnJsDIx3zjlbYt8pfAjUUDGWpTr4JVeLF+xzstP5FOZ7ox8YezObZHPqASNqjBpfdfKV8z6svJV/hfyCeNiyy9yUvvT8r2n8vVgTm2dfCURx2+w4na9fJd3XpCvpkyuEcmJ8RzkS6Yy1sgXx1qOShf8sPUp+SBq1lkcC+WjXKcNIvj2nyNfioXymVBPZQdQvosJtHzvl8r3djf5wrTYPq5PsEc+Y321C+UT2cTWTa6DN4YvMZGt8l1qfVdlXM7Kd/JF2CnfpdYX3kO+96/ka9km36XWd5Jtvrjz0lP5HMf3/TiFb0e6FLjS+rx8FdrF1kdPOm/Pnc1mlXglbmNFsh64Vr5/LBUV6rywTpCZ8/YIY0zEk7YPK1bagJx8JuPyVcLKy8iXrwO6c8bFinVeRd76dLqXJ1UvvVJWPjFNTI3ti1jfCtbVPuX7eCyfqqTS6dIBSQ5tlE/XRaqWlstNTrke217SZP3RCyudRCvKv6xxSeWL1ELxabYZSkF0bTBUJxmhlSEmyduDbfLpCQDX6d76mIx1BCt7HzXyrcihl2qVVFh97ryTMVjX0SlHVFULZpaKxnO/7H+EyV+aQiUal79fthks0esF+fJyb0OJkCJnfXH+ZRkZcWAtx0zr/HhKYOTrfGV9KnkjfctUsBP5SozMGge1UK7X+Lo6UdFc7z2wyKoJXDoX7I94Mjnro+I9K4rJobaS82WqFXnJXpgrEdqprud5zDuCZhn5xpSFes+zXud1mipC8UK99hv33UHhAvWnk7M+6RGy6+RLNQalEfJEl6Zo+WpfyrfQtbWMvPXzntdbL0z5qjfTZj7Yx9UslJKk/urFmqg5b32yXYdUv96rahv1zJjXaeu+rVfFchmrOqGUMuoY41FdUV7RgpeNfHpjwkLVtLAgFr9eJWoTB/VIIykbmltQGm4Qcx/qaeNJOvXGZn+4Mx8b/+ftYDXYn1fEcQnXDnPrEloxqFWJd8qUuy6UWEk/0IKXA1NhRSnkGbpVQoJ9OkY4owpUZIljZpPSQrjPE+QywGoYSwt1KBPuR2v+Nt2LZG+PN/7Yrg+ElVh6bVpRkZK8shwO659+G19QH0a5Mkp/MBxGOUe0syZuMZsJskM1ZZ4gImSZF2ko9JBvLqaZLn1/Oq41nuN6xNv3QlzHaQ7/f4n3+ij5PqyoLb0RyoePUW9gT9B8C3z9vRTX0LAm2XcTVNS+1+JyLNgMfRcoG0ffq3Epvb0NTzK4B9Rz774hv04tivluhZLNXZ/l4o8s2Ah9T4RY1ya3PD0txamPKn9MPfX4PnFobkb9blSv93oT2JPqK/5lZeoSx1l2OoPBIOrOR6NVs0rE738ExAOQszwu1KMiiXDdWfUgOR7bU8lmBSwUq4U62Uyn62a73ZYXVfcuj58kyb0/qV0OnX8AIFnKecg5bFjTz+TUh5x7ofylhjI9gUYQBEEQBEEQBEEQBEEQBEEQBEEQBEEQBEEQBEEQBEEQBEEQBEEQBEF+G/T8z1tO73nVr769z/8CHCnOfzy0w8bzJsLuAAAAAElFTkSuQmCC" width="600"/>
+          <div class="p-5 flex flex-col flex-grow">
+           <a href="https://www.youtube.com/@BeyondCas" class="text-lg font-semibold text-blue-900 mb-2">
+            Youtube
+           </a>
+          </div>
+         </article>
 
         </div>
-      </div>
+       </section>
+
+     </section>
 
     </section>
 
   </main>
 
-  <!-- 90S WINDOWS TASKBAR / FOOTER -->
-  <footer class="bg-white border-t-2 border-[#000080] py-6 mt-16 retro-shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-mono-retro text-gray-600">
-      
-      <div class="flex items-center space-x-3">
-        <div class="w-6 h-6 bg-[#000080] text-white flex items-center justify-center font-bold text-xs">
-          E:
-        </div>
-        <div>
-          <span class="font-bold text-[#000080]">E-STATION // MAIN HUB</span>
-          <span class="text-gray-400 block sm:inline sm:ml-2">Thanks AI for helping &amp; making this style.</span>
-        </div>
-      </div>
 
-      <!-- Social Footer Links -->
-      <div class="flex items-center space-x-4">
-        <a href="https://discord.gg/BVqn7aqp" target="_blank" rel="noopener noreferrer" class="text-[#000080] hover:underline" title="Discord">
-          <i class="fab fa-discord fa-lg"></i>
-        </a>
-        <a href="https://www.youtube.com/@BeyondCas" target="_blank" rel="noopener noreferrer" class="text-[#000080] hover:underline" title="YouTube">
-          <i class="fab fa-youtube fa-lg"></i>
-        </a>
-        <a href="https://github.com/vyrnz" target="_blank" rel="noopener noreferrer" class="text-[#000080] hover:underline" title="GitHub">
-          <i class="fab fa-github fa-lg"></i>
-        </a>
-        <a href="mailto:awansetiawanind@gmail.com" class="text-[#000080] hover:underline" title="Email">
-          <i class="fas fa-envelope fa-lg"></i>
-        </a>
-        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="btn-retro px-2 py-1 text-xs">
-          ▲ TOP
-        </button>
-      </div>
-
+  <footer class="bg-blue-50 border-t border-gray-200 py-4 mt-32">
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-gray-600 text-sm">
+    <p>
+    From Indonesia
+    </p>
+    <div class="flex space-x-6 mt-4 md:mt-0">
+     <a aria-label="Discord profile" class="hover:text-gray-900 transition" href="https://discord.com/users/BVqn7aqp" rel="noopener noreferrer" target="_blank">
+      <i class="fab fa-discord fa-lg">
+      </i>
+     </a>
+     <a aria-label="YouTube profile" class="hover:text-gray-900 transition" href="https://www.youtube.com/channel/@BeyondCas" rel="noopener noreferrer" target="_blank">
+      <i class="fab fa-youtube fa-lg">
+      </i>
+     </a>
+     <a aria-label="GitHub profile" class="hover:text-gray-900 transition" href="https://github.com/vyrnz" rel="noopener noreferrer" target="_blank">
+      <i class="fab fa-github fa-lg">
+      </i>
+     </a>
+      <a aria-label="Email" class="hover:text-gray-900 transition" href="mailto:awansetiawanind@gmail.com" rel="noopener noreferrer" target="_blank">
+       <i class="fas fa-envelope fa-lg">
+       </i>
+      </a>
     </div>
+    </div>
+   </div>
   </footer>
 
-  <!-- SCRIPT FOR RETRO CLOCK, MOBILE NAV & PAGE TRANSITIONS -->
+  <button aria-label="Back to top" class="back-to-top" id="backToTop" type="button">
+   <i class="fas fa-arrow-up"></i>
+  </button>
+
+  
   <script>
-    // Live Retro Clock
-    function updateRetroClock() {
-      const clockEl = document.getElementById('retro-clock');
-      if (clockEl) {
-        const now = new Date();
-        clockEl.textContent = now.toLocaleTimeString('en-US', { hour12: false });
-      }
-    }
-    setInterval(updateRetroClock, 1000);
-    updateRetroClock();
-
-    // Mobile Menu Toggle
-    const mobileMenuButton = document.getElementById('mobile-menu-button');
+   const mobileMenuButton = document.getElementById('mobile-menu-button');
     const mobileMenu = document.getElementById('mobile-menu');
-    if (mobileMenuButton && mobileMenu) {
-      mobileMenuButton.addEventListener('click', () => {
-        mobileMenu.classList.toggle('hidden');
-      });
-    }
 
-    // Page Load & Smooth Fade Transitions
+    mobileMenuButton.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    const backToTopButton = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 240) {
+        backToTopButton.classList.add('visible');
+      } else {
+        backToTopButton.classList.remove('visible');
+      }
+    }, { passive: true });
+    backToTopButton.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Light/dark theme toggle (syncs with system theme unless user overrides)
+    (function() {
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById('themeToggle');
+      const mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        if (toggleBtn) {
+          const isDark = theme === 'dark';
+          toggleBtn.setAttribute('aria-pressed', String(isDark));
+          toggleBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        }
+      }
+
+      applyTheme(root.getAttribute('data-theme') || 'dark');
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          applyTheme(next);
+          try {
+            localStorage.setItem('theme', next);
+          } catch (e) {}
+        });
+      }
+
+      if (mediaQuery && mediaQuery.addEventListener) {
+        mediaQuery.addEventListener('change', (e) => {
+          try {
+            if (!localStorage.getItem('theme')) {
+              applyTheme(e.matches ? 'dark' : 'light');
+            }
+          } catch (err) {
+            applyTheme(e.matches ? 'dark' : 'light');
+          }
+        });
+      }
+    })();
+
+    // Fade in on page load
     window.addEventListener('DOMContentLoaded', () => {
       document.body.classList.remove('fade-out');
       document.body.classList.add('fade-in');
     });
 
+    // Fade out on link click and delay navigation
     document.querySelectorAll('a[href]').forEach(link => {
       link.addEventListener('click', (e) => {
         const href = link.getAttribute('href');
-        const target = link.getAttribute('target');
-        // Only internal links trigger fade-out
-        if (href && !href.startsWith('#') && !href.startsWith('mailto:') && !href.startsWith('javascript:') && target !== '_blank') {
+        if (href && !href.startsWith('#') && !href.startsWith('javascript:')) {
           e.preventDefault();
           document.body.classList.remove('fade-in');
           document.body.classList.add('fade-out');
           setTimeout(() => {
             window.location.href = href;
-          }, 350);
+          }, 500); // match fade-out duration
         }
       });
     });
 
+    // Fade out on page unload (for other unload scenarios)
     window.addEventListener('beforeunload', () => {
       document.body.classList.add('fade-out');
     });
   </script>
-
-</body>
+ </body>
 </html>
